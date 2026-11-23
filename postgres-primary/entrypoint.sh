@@ -118,7 +118,7 @@ if [ -n "${NODE_APP}" ]; then
             # Run your infinite script (replace 'start' with whatever argument your daemon takes)
             node /app/index.js
             
-            echo "[Backup] WARNING: BackupTool exited or crashed! Restarting in 2 seconds..."
+            echo "[NODE_APP] WARNING: BackupTool exited or crashed! Restarting in 2 seconds..."
         done
     ) &
 fi
