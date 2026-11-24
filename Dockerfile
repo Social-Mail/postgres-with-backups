@@ -2,6 +2,7 @@ FROM postgis/postgis:18-3.6-alpine
 
 ENV PGDATA=/var/lib/postgresql/18/docker
 ENV PG_RESTORE=/cache/restore
+ENV NODE_OPTIONS=--enable-source-maps
 
 RUN apk add --no-cache gosu
 RUN apk add --no-cache aws-cli openssl nodejs npm postgresql18-client tini 7zip
