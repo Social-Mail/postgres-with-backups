@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import CRC from "./CRC.js";
 import S3Upload from "./S3Upload.js";
 import S3Copy from "./S3Copy.js";
+import TaskManager from "./TaskManager.js";
 
 export default class S3Storage extends BaseStorage {
     client: S3Client;
@@ -94,6 +95,12 @@ export default class S3Storage extends BaseStorage {
 
     async move(folder: any, restoreFolder: string) {
         const list = [];
+
+        const tm = new TaskManager();
+        tm.rateLimit = 40;
+
+        const pendingTasks = [];
+
         for await(const key of this.list(folder)) {
             const newPath = join(restoreFolder, key.cloudPath.substring(folder.length));
             list.push(join(this.folder, key.cloudPath));
@@ -103,16 +110,18 @@ export default class S3Storage extends BaseStorage {
                 Bucket: this.bucket,
                 Key: join(this.folder, newPath)
             });
-
-            await copy.upload();
+            pendingTasks.push(tm.queueRun(() => copy.upload()));
         }
+        await Promise.all(pendingTasks);
+        pendingTasks.length = 0;
+
         for(const Key of list) {
-            console.log(`Deleting ${Key}`)
-            await this.client.send(new DeleteObjectCommand({
+            pendingTasks.push(tm.queueRun(() => this.client.send(new DeleteObjectCommand({
                 Bucket: this.bucket,
                 Key
-            }));
+            }))));
         }
+        await Promise.all(pendingTasks);
     }
 
 
