@@ -2,9 +2,14 @@
 
 set -e
 
-if [ -n "${SERVER_CERT}" ]; then
-    cp -f "$SERVER_CERT" "/var/lib/postgresql/server.crt"
-    cp -f "$SERVER_CERT_KEY" "/var/lib/postgresql/server.key"
+if [ -n "${SERVER_CERT_FILE}" ]; then
+    cp -f "$SERVER_CERT_FILE" "/var/lib/postgresql/server.crt"
+    cp -f "$SERVER_CERT_KEY_FILE" "/var/lib/postgresql/server.key"
+fi
+
+if [ -n "${SERVER_CERT}" ] && [ -n "${SERVER_CERT_KEY}" ]; then
+    printf '%s\n' "$SERVER_CERT" > /var/lib/postgresql/server.crt
+    printf '%s\n' "$SERVER_CERT_KEY" > /var/lib/postgresql/server.key
 fi
 
 if [ ! -s "/var/lib/postgresql/server.crt" ]; then
