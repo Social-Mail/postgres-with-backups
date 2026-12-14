@@ -2,6 +2,11 @@
 
 set -e
 
+if [ -n "${SERVER_CERT}" ]; then
+    cp "$SERVER_CERT" "/var/lib/postgresql/server.crt"
+    cp "$SERVER_CERT_KEY" "/var/lib/postgresql/server.key"
+fi
+
 if [ ! -s "/var/lib/postgresql/server.crt" ]; then
     openssl req -new -x509 -days 3650 -nodes \
         -out "/var/lib/postgresql/server.crt" \
