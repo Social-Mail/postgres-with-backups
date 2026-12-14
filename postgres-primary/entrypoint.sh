@@ -3,8 +3,8 @@
 set -e
 
 if [ -n "${SERVER_CERT}" ]; then
-    cp "$SERVER_CERT" "/var/lib/postgresql/server.crt"
-    cp "$SERVER_CERT_KEY" "/var/lib/postgresql/server.key"
+    cp -f "$SERVER_CERT" "/var/lib/postgresql/server.crt"
+    cp -f "$SERVER_CERT_KEY" "/var/lib/postgresql/server.key"
 fi
 
 if [ ! -s "/var/lib/postgresql/server.crt" ]; then
