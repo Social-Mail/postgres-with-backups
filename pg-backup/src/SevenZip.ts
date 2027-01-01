@@ -11,7 +11,7 @@ export default class SevenZip {
         input: string,
         output: string
     }) {
-        const timeout = 15*60*1000;
+        const timeout = 60*60*1000;
 
         const password = await readFile("/pg-app/.pwd-hash", "utf-8");
 
@@ -36,6 +36,7 @@ export default class SevenZip {
             logCommand: true,
             logData: false,
             logError: true,
+            streamLog: false
         });
     }
 
