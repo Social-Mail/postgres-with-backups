@@ -5,6 +5,7 @@ import { existsSync } from "fs";
 import { spawnPromise } from "./spawnPromise.js";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import SevenZip from "./SevenZip.js";
+import TempFolder from "./TempFolder.js";
 
 
 /**
@@ -36,8 +37,12 @@ export class Backup {
 
     async takeBackup(folder: string) {
 
+        // delete older backups first...
+        await TempFolder.cleanOld();
 
-        const tempBackupFolder = "/tmp/pg-backup-" + Date.now();
+        await using tmp = new TempFolder();
+
+        const tempBackupFolder = tmp.folder;
 
         await mkdir(tempBackupFolder, { recursive: true });
 
@@ -127,9 +132,6 @@ export class Backup {
             time: this.time,
             manifest: await readFile(manifestPath, "utf-8")
         });
-
-        // after success
-        await spawnPromise("rm", [tempBackupFolder, "-rf"]);
         
 
     }
