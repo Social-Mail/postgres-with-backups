@@ -44,6 +44,7 @@ export default class S3Storage extends BaseStorage {
             return JSON.parse(await r.Body.transformToString());
         } catch (error) {
              if (error instanceof NoSuchKey || error.name === 'NoSuchKey') {
+                console.error(`Config does not exist at ${Key}`);
                 return {}; // File does not exist
             }
             console.error(`Failed to download config from ${Key}`);
