@@ -8,7 +8,7 @@ export default class TempFolder {
 
     static async cleanOld() {
         
-        await spawnPromise("rm", [root + "/*", "-rf"]);
+        await spawnPromise("rm", [root + "*", "-rf"]);
     }
 
     public readonly folder: string;
