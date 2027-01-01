@@ -7,6 +7,7 @@ import { globalEnv } from "./globalEnv.js";
 import { existsSync } from "node:fs";
 // import FileHelper from "./FileHelper.js";
 import SevenZip from "./SevenZip.js";
+import TaskManager from "./storage/TaskManager.js";
 
 export default class Restore {
 
@@ -42,24 +43,32 @@ export default class Restore {
         // due to nature of backups stored...
         // we need to replace time for root backup as 0z
 
+        const tm = new TaskManager();
+        tm.rateLimit = 10;
+        const tasks = []; 
+
         // download everything...
         for await(const { cloudPath } of this.storage.list(folder)) {
-            const sZipFilePath = join(tmpRoot, cloudPath) + "_downloaded.7z";
-            await this.storage.download({ cloudPath, localPath: sZipFilePath });
+            tasks.push(tm.queueRun(async () => {
+                const sZipFilePath = join(tmpRoot, cloudPath) + "_downloaded.7z";
+                await this.storage.download({ cloudPath, localPath: sZipFilePath });
 
-            const cloudFolder = relative(folder, dirname(cloudPath)) || "-0z";
+                const cloudFolder = relative(folder, dirname(cloudPath)) || "-0z";
 
-            const localFolder = join(pgRestore, cloudFolder);
+                const localFolder = join(pgRestore, cloudFolder);
 
-            await spawnPromise("mkdir", ["-p", localFolder]);
+                await spawnPromise("mkdir", ["-p", localFolder]);
 
-            await SevenZip.unzip({
-                input: sZipFilePath,
-                output: localFolder
-            });
+                await SevenZip.unzip({
+                    input: sZipFilePath,
+                    output: localFolder
+                });
 
-            await spawnPromise("rm", [sZipFilePath, "-rf"]);
+                await spawnPromise("rm", [sZipFilePath, "-rf"]);
+            }));
         }
+
+        await Promise.all(tasks);
 
         const increments = [];
 
