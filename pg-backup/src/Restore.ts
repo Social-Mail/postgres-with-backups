@@ -70,6 +70,8 @@ export default class Restore {
 
         await Promise.all(tasks);
 
+        console.log(`[Backup] download complete. Preparing manifest list.`)
+
         const increments = [];
 
         using ds = await opendir(pgRestore, { recursive: true });

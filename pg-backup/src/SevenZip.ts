@@ -32,7 +32,10 @@ export default class SevenZip {
     }) {
         const password = await readFile("/pg-app/.pwd-hash", "utf-8");
         return await spawnPromise(`7z`, ["x", input, new Mask("-p" + password, 2), "-o" + output], {
-            timeout: 15*60*1000
+            timeout: 60*60*1000,
+            logCommand: true,
+            logData: false,
+            logError: true,
         });
     }
 

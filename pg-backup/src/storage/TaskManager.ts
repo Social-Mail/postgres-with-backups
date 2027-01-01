@@ -72,16 +72,16 @@ export default class TaskManager {
 
             const { fx, resolve, reject } = t;
 
-            this.running.add(fx);
+            this.running.add(t);
 
             fx().then(
                 (r) => {
-                    this.running.delete(fx);
+                    this.running.delete(t);
                     setTimeout(() => this.processQueue(), 1);
                     resolve(r);
                 },
                 (e) => {
-                    this.running.delete(fx);
+                    this.running.delete(t);
                     setTimeout(() => this.processQueue(), 1);
                     reject(e);
                 }
