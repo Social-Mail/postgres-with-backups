@@ -156,6 +156,7 @@ export default class S3Storage extends BaseStorage {
             }
             if (result.NextContinuationToken) {
                 ContinuationToken = result.NextContinuationToken;
+                continue;
             }
             break;
         }
