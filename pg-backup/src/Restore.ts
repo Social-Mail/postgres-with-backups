@@ -31,27 +31,9 @@ export default class Restore {
         // load all into a temp folder...
         const tmpRoot = "/tmp/backups/" + Date.now();
 
-        // we need to change latest to latest.restore...
-        const restoreFolder = folder + ".restore";
 
-        // if we have restore folder and folder, we need to delete restore folder
-        if(await this.storage.has(folder + "/backup.7z")) {
-            if (await this.storage.has(restoreFolder + "/backup.7z")) {
-                // delete move entire restore folder...
-                await this.storage.move(restoreFolder, restoreFolder + "." + Date.now());
-            }
-        } else {
-            console.log(`No backup exists to restore, config file exists but folder doesn't.`);
-            return;
-        }
 
-        await this.storage.move(folder, restoreFolder);
-
-        // need to move wal as well..
-        await this.storage.move("wal.restore", "wal.restore." + Date.now());
-        await this.storage.move("wal", "wal.restore");
-
-        folder = restoreFolder;
+        // folder = restoreFolder;
 
         // this will keep copy but force recovered database to
         // take full backup
@@ -99,6 +81,8 @@ export default class Restore {
             ... increments
         ]);
 
+        await this.moveOldBackup(folder);
+
         await spawnPromise("touch", [`${globalEnv.folders.data}/recovery.signal`]);
 
         await this.storage.saveConfig({
@@ -108,5 +92,27 @@ export default class Restore {
             // new full backup
         })        
 
+    }
+
+    async moveOldBackup(folder) {
+                // we need to change latest to latest.restore...
+        const restoreFolder = folder + ".restore";
+
+        // if we have restore folder and folder, we need to delete restore folder
+        if(await this.storage.has(folder + "/backup.7z")) {
+            if (await this.storage.has(restoreFolder + "/backup.7z")) {
+                // delete move entire restore folder...
+                await this.storage.move(restoreFolder, restoreFolder + "." + Date.now());
+            }
+        } else {
+            console.log(`No backup exists to restore, config file exists but folder doesn't.`);
+            return;
+        }
+
+        await this.storage.move(folder, restoreFolder);
+
+        // need to move wal as well..
+        await this.storage.move("wal.restore", "wal.restore." + Date.now());
+        await this.storage.move("wal", "wal.restore");
     }
 }
