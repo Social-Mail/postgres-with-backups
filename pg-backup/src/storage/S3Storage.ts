@@ -146,7 +146,10 @@ export default class S3Storage extends BaseStorage {
             if(!result.Contents) {
                 break;
             }
-            for (const { Key } of result.Contents) {
+            for (const { Key, Size } of result.Contents) {
+                if(Size <= 0) {
+                    continue;
+                }
                 yield {
                     cloudPath: Key.substring(this.folder.length + 1),
                 };
